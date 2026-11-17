@@ -13,6 +13,7 @@
 - Allow `DateTime.astimezone()` to use the local timezone when no timezone argument is supplied, matching `datetime.datetime`.
 - Arithmetic and `replace()` results for `Integer`, `Float`, `String`, `DateTime`, `Date` and `Time` no longer share the original item's `Trivia`, so changing the result's comment or indentation no longer rewrites the item still stored in the document.
 - Fix an `AttributeError` when a table is defined out of order under an indented header nested four or more levels deep, e.g. ` [a.b.c.d]` then `[a.b.c]`. ([#663](https://github.com/python-poetry/tomlkit/pull/663))
+- Fix `parse()` raising `RecursionError` (or a `ParseError` saying "maximum recursion depth exceeded" at the document root) on a valid document whose dotted key is within the nesting depth limit once a later key extends the same table, e.g. a 100-part `a.a.….a = 1` followed by `a.b = 2`. Deep-copying a `Container` now takes far fewer stack frames per nesting level. ([#714](https://github.com/python-poetry/tomlkit/issues/714))
 
 ## [0.15.2] - 2026-10-16
 

@@ -748,6 +748,27 @@ def test_parse_accepts_nesting_at_the_depth_limit() -> None:
     assert parse(dotted).as_string() == dotted
 
 
+@pytest.mark.parametrize("in_table", [True, False])
+def test_parse_accepts_out_of_order_dotted_key_at_the_depth_limit(
+    in_table: bool,
+) -> None:
+    depth = Parser.MAX_NESTING_DEPTH
+    payload = ".".join(["a"] * depth) + " = 1\na.b = 2\n"
+    if in_table:
+        payload = "[t]\n" + payload
+
+    expected: Any = 1
+    for _ in range(depth):
+        expected = {"a": expected}
+    expected["a"]["b"] = 2
+    if in_table:
+        expected = {"t": expected}
+
+    doc = parse(payload)
+    assert doc.as_string() == payload
+    assert doc.unwrap() == expected
+
+
 @pytest.mark.parametrize(
     "raw",
     [

@@ -1075,6 +1075,23 @@ class Container(_CustomDict):  # type: ignore[type-arg]
 
         return c
 
+    def __deepcopy__(self, memo: dict[int, Any]) -> Self:
+        # Same result as the default ``__reduce_ex__``/``__setstate__`` path,
+        # but each nesting level costs a few stack frames instead of about a
+        # dozen, so a table nested up to the parser's depth limit can be
+        # deep-copied (e.g. by out-of-order table validation) without
+        # hitting the recursion limit.
+        c = self.__class__(self._parsed)
+        memo[id(self)] = c
+        map_ = copy.deepcopy(self._map, memo)
+        body: list[tuple[Key | None, Item]] = []
+        for key, item in self._body:
+            body.append((copy.deepcopy(key, memo), copy.deepcopy(item, memo)))
+        table_keys = copy.deepcopy(self._table_keys, memo)
+        c.__setstate__((map_, body, self._parsed, table_keys))
+
+        return c
+
     def _previous_item_with_index(
         self, idx: int | None = None, ignore: tuple[type, ...] = (Null,)
     ) -> tuple[int, Item] | None:
